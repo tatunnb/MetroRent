@@ -1,0 +1,146 @@
+---
+title: "ISA 401 Project File"
+author: "Robert Kindle"
+date: "2026-11-30"
+output: 
+  html_document:
+    toc: TRUE
+    toc_float: TRUE
+    number_sections: TRUE
+    code_download: TRUE
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## Creation of ACS table (All Metros, prints out Austin as an example)
+```{r}
+my_key = Sys.getenv("CENSUS_API_KEY")
+years <- c(2021, 2022, 2023)
+
+get_metro_acs <- function(yr) {
+  resp <- httr2::request(paste0("https://api.census.gov/data/", yr, "/acs/acs1")) |>
+    httr2::req_url_query(
+      get = "NAME,B01003_001E,B19013_001E",
+      `for` = "metropolitan statistical area/micropolitan statistical area:*",
+      key = my_key
+    ) |>
+    httr2::req_error(is_error = \(r) FALSE) |>
+    httr2::req_perform()
+
+  body_text <- httr2::resp_body_string(resp)
+
+  if (httr2::resp_status(resp) != 200 || !startsWith(trimws(body_text), "[")) {
+    stop("Census API problem for ", yr, ": ", substr(body_text, 1, 300))
+  }
+
+  raw <- jsonlite::fromJSON(body_text)
+  df <- as.data.frame(raw[-1, , drop = FALSE])
+  names(df) <- raw[1, ]
+  names(df)[4] <- "cbsa_code"
+
+  df |>
+    tibble::as_tibble() |>
+    dplyr::rename(
+      metro = NAME,
+      population = B01003_001E,
+      income = B19013_001E
+    ) |>
+    dplyr::mutate(
+      dplyr::across(c(population, income), as.numeric),
+      year = yr
+    )
+}
+
+acs_raw <- purrr::map(years, get_metro_acs) |>
+  purrr::list_rbind() |>
+  dplyr::filter(stringr::str_detect(metro, "Metro Area"))
+
+# Validation checks BEFORE cleaning (rubric Validations 1 and 2)
+acs_raw |>
+  dplyr::summarise(
+    negative_population = sum(population < 0, na.rm = TRUE),
+    negative_income = sum(income < 0, na.rm = TRUE),
+    missing_income = sum(is.na(income))
+  ) |>
+  print()
+
+# Cleaning: the Census codes "no data" as large negative numbers, so set those to NA
+acs <- acs_raw |>
+  dplyr::mutate(
+    income = dplyr::if_else(income < 0, NA_real_, income),
+    population = dplyr::if_else(population < 0, NA_real_, population)
+  ) |>
+  dplyr::arrange(cbsa_code, year) |>
+  dplyr::group_by(cbsa_code) |>
+  dplyr::mutate(
+    pop_growth = (population / dplyr::lag(population) - 1) * 100,
+    income_growth = (income / dplyr::lag(income) - 1) * 100
+  ) |>
+  dplyr::ungroup()
+
+# Duplicate check (rubric Validation 4): every row should appear once
+acs |>
+  dplyr::count(cbsa_code, year) |>
+  dplyr::filter(n > 1) |>
+  print()
+
+# Austin across all years
+acs |>
+  dplyr::filter(stringr::str_detect(metro, "^Austin")) |>
+  dplyr::select(metro, year, population, income, pop_growth, income_growth)
+```
+
+## FRED API
+```{r}
+my_key_fred = Sys.getenv("FRED_API_KEY")
+
+series_id = "OHMFGN"
+
+get_fred <- function(series_id) {
+  resp <- httr2::request("https://api.stlouisfed.org/fred/series/observations") |>
+    httr2::req_url_query(
+      series_id = series_id,
+      api_key = my_key_fred,
+      file_type = "json",
+      observation_start = "2020-01-01",
+      observation_end = "2023-12-31",
+      frequency = "a",
+      aggregation_method = "avg"
+    ) |>
+    httr2::req_error(is_error = \(r) FALSE) |>
+    httr2::req_perform()
+
+  body_text <- httr2::resp_body_string(resp)
+
+  if (httr2::resp_status(resp) != 200) {
+    stop("FRED API problem for ", series_id, ": ", substr(body_text, 1, 300))
+  }
+
+  jsonlite::fromJSON(body_text)$observations |>
+    tibble::as_tibble() |>
+    dplyr::transmute(
+      series_id = series_id,
+      year = as.integer(substr(date, 1, 4)),
+      value = as.numeric(value)
+    )
+}
+
+fred_national <- purrr::map(c("UNRATE", "MORTGAGE30US", "CPIAUCSL", "OHMFGN"), get_fred) |>
+  purrr::list_rbind() |>
+  tidyr::pivot_wider(names_from = series_id, values_from = value) |>
+  dplyr::arrange(year) |>
+  dplyr::mutate(inflation = (CPIAUCSL / dplyr::lag(CPIAUCSL) - 1) * 100) |>
+  dplyr::rename(
+    unemployment = UNRATE,
+    mortgage_rate = MORTGAGE30US,
+    cpi_index = CPIAUCSL
+  ) |>
+  dplyr::filter(year >= 2021)
+
+fred_national
+```
+
