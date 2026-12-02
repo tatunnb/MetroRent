@@ -19,7 +19,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ## Creation of ACS table (All Metros, prints out Austin as an example)
 ```{r}
 my_key = Sys.getenv("CENSUS_API_KEY")
-years <- c(2021, 2022, 2023)
+years <- c(2021, 2022, 2023, 2024, 2025)
 
 get_metro_acs <- function(yr) {
   resp <- httr2::request(paste0("https://api.census.gov/data/", yr, "/acs/acs1")) |>
@@ -142,5 +142,20 @@ fred_national <- purrr::map(c("UNRATE", "MORTGAGE30US", "CPIAUCSL", "OHMFGN"), g
   dplyr::filter(year >= 2021)
 
 fred_national
+```
+
+## Extraction of FHFA from LLM
+
+```{r}
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+# Put the file in your working directory, or give the full path
+# getwd() shows where R is looking; setwd("C:/path/to/folder") changes it
+metro <- read_excel("fhfa_hpi_master.xlsx", sheet = "Metro_AT_NSA")
+
+dim(metro)        # should be 207 rows x 411 columns
+metro[1:5, 1:5]   # peek at the first few columns
 ```
 
