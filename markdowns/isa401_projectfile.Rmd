@@ -158,4 +158,60 @@ metro <- read_excel("fhfa_hpi_master.xlsx", sheet = "Metro_AT_NSA")
 dim(metro)        # should be 207 rows x 411 columns
 metro[1:5, 1:5]   # peek at the first few columns
 ```
+----------------------------------------------------------------------------------------
+## Pivot FHFA long and merge with ACS
+```{r}
+hpi_long <- metro |>
+  tidyr::pivot_longer(
+    cols = -Quarter,
+    names_to = "fhfa_metro",
+    values_to = "hpi"
+  ) |>
+  dplyr::mutate(year = as.integer(substr(Quarter, 1, 4))) |>
+  dplyr::filter(!stringr::str_detect(fhfa_metro, "MSAD"))
 
+hpi_yearly <- hpi_long |>
+  dplyr::filter(year >= 2021, year <= 2025) |>
+  dplyr::group_by(fhfa_metro, year) |>
+  dplyr::summarise(hpi = mean(hpi, na.rm = TRUE), .groups = "drop")
+
+make_key <- function(x) {
+  city <- stringr::str_trim(stringr::str_extract(x, "^[^-,]+"))
+  state <- stringr::str_extract(x, "(?<=, )[A-Z]{2}")
+  tolower(paste(city, state))
+}
+
+acs_hpi <- acs |>
+  dplyr::mutate(match_key = make_key(metro)) |>
+  dplyr::left_join(
+    hpi_yearly |> dplyr::mutate(match_key = make_key(fhfa_metro)),
+    by = c("match_key", "year")
+  )
+
+acs_hpi
+```
+
+## Monthly mortgage rate
+```{r}
+mortgage_monthly <- httr2::request("https://api.stlouisfed.org/fred/series/observations") |>
+  httr2::req_url_query(
+    series_id = "MORTGAGE30US",
+    api_key = my_key_fred,
+    file_type = "json",
+    observation_start = "2021-01-01",
+    observation_end = "2025-12-31",
+    frequency = "m",
+    aggregation_method = "avg"
+  ) |>
+  httr2::req_perform() |>
+  httr2::resp_body_string() |>
+  jsonlite::fromJSON() |>
+  purrr::pluck("observations") |>
+  tibble::as_tibble() |>
+  dplyr::transmute(
+    date = as.Date(date),
+    mortgage_rate = as.numeric(value)
+  )
+
+mortgage_monthly
+```
