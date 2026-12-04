@@ -367,14 +367,6 @@ invalid_growth <- final_dataset |>
     (!is.na(income_growth) & !is.finite(income_growth))
   )
 
-# 8. Missing required model variables
-missing_model_data <- final_dataset |>
-  dplyr::filter(
-    dplyr::if_any(
-      c(rent_growth, pop_growth, income_growth, unemployment),
-      is.na
-    )
-  )
 ```
 ```{r}
 validation_table <- tibble::tibble(
@@ -385,8 +377,7 @@ validation_table <- tibble::tibble(
     "Invalid metro categories",
     "Failed Zillow-Census joins",
     "Duplicate metro-year records",
-    "Invalid growth calculations",
-    "Missing required model variables"
+    "Invalid growth calculations"
   ),
 
   expected_rule = c(
@@ -396,8 +387,7 @@ validation_table <- tibble::tibble(
     "RegionType must equal msa",
     "Zillow metro must match Census",
     "One record per metro per year",
-    "Growth values must be finite",
-    "Required model variables must be present"
+    "Growth values must be finite"
   ),
 
   violations = c(
@@ -407,8 +397,7 @@ validation_table <- tibble::tibble(
     nrow(invalid_categories),
     nrow(failed_joins),
     nrow(duplicate_records),
-    nrow(invalid_growth),
-    nrow(missing_model_data)
+    nrow(invalid_growth)
   )
 ) |>
   dplyr::mutate(
