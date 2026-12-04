@@ -326,3 +326,98 @@ final_dataset <- acs_hpi |>
   ) |>
   dplyr::arrange(metro, year)
 ```
+
+## Validation Table
+
+```{r}
+# 1. Negative population
+invalid_population <- acs_raw |>
+  dplyr::filter(population < 0)
+
+# 2. Negative income
+invalid_income <- acs_raw |>
+  dplyr::filter(income < 0)
+
+# 3. Invalid rent values
+invalid_rent <- final_dataset |>
+  dplyr::filter(!is.na(avg_rent), avg_rent <= 0)
+
+# 4. Invalid Zillow categories
+invalid_categories <- zillow |>
+  dplyr::filter(is.na(RegionType) | RegionType != "msa")
+
+# 5. Zillow metros that failed to match Census
+failed_joins <- zillow_for_join |>
+  dplyr::distinct(RegionName, match_key) |>
+  dplyr::anti_join(
+    acs_hpi |> dplyr::distinct(match_key),
+    by = "match_key"
+  )
+
+# 6. Duplicate metro-year records
+duplicate_records <- final_dataset |>
+  dplyr::count(metro, year) |>
+  dplyr::filter(n > 1)
+
+# 7. Invalid growth calculations
+invalid_growth <- final_dataset |>
+  dplyr::filter(
+    (!is.na(rent_growth) & !is.finite(rent_growth)) |
+    (!is.na(pop_growth) & !is.finite(pop_growth)) |
+    (!is.na(income_growth) & !is.finite(income_growth))
+  )
+
+# 8. Missing required model variables
+missing_model_data <- final_dataset |>
+  dplyr::filter(
+    dplyr::if_any(
+      c(rent_growth, pop_growth, income_growth, unemployment),
+      is.na
+    )
+  )
+```
+```{r}
+validation_table <- tibble::tibble(
+  validation = c(
+    "Negative population",
+    "Negative income",
+    "Invalid rent values",
+    "Invalid metro categories",
+    "Failed Zillow-Census joins",
+    "Duplicate metro-year records",
+    "Invalid growth calculations",
+    "Missing required model variables"
+  ),
+
+  expected_rule = c(
+    "Population must be nonnegative",
+    "Income must be nonnegative",
+    "Rent must be greater than zero",
+    "RegionType must equal msa",
+    "Zillow metro must match Census",
+    "One record per metro per year",
+    "Growth values must be finite",
+    "Required model variables must be present"
+  ),
+
+  violations = c(
+    nrow(invalid_population),
+    nrow(invalid_income),
+    nrow(invalid_rent),
+    nrow(invalid_categories),
+    nrow(failed_joins),
+    nrow(duplicate_records),
+    nrow(invalid_growth),
+    nrow(missing_model_data)
+  )
+) |>
+  dplyr::mutate(
+    status = dplyr::if_else(
+      violations == 0,
+      "PASS",
+      "REVIEW"
+    )
+  )
+
+validation_table
+```
