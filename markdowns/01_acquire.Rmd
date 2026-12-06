@@ -92,6 +92,55 @@ acs |>
 
 What one row is: [ ]
 
+## FRED API
+```{r}
+my_key_fred = Sys.getenv("FRED_API_KEY")
+
+series_id = "OHMFGN"
+
+get_fred <- function(series_id) {
+  resp <- httr2::request("https://api.stlouisfed.org/fred/series/observations") |>
+    httr2::req_url_query(
+      series_id = series_id,
+      api_key = my_key_fred,
+      file_type = "json",
+      observation_start = "2020-01-01",
+      observation_end = "2023-12-31",
+      frequency = "a",
+      aggregation_method = "avg"
+    ) |>
+    httr2::req_error(is_error = \(r) FALSE) |>
+    httr2::req_perform()
+
+  body_text <- httr2::resp_body_string(resp)
+
+  if (httr2::resp_status(resp) != 200) {
+    stop("FRED API problem for ", series_id, ": ", substr(body_text, 1, 300))
+  }
+
+  jsonlite::fromJSON(body_text)$observations |>
+    tibble::as_tibble() |>
+    dplyr::transmute(
+      series_id = series_id,
+      year = as.integer(substr(date, 1, 4)),
+      value = as.numeric(value)
+    )
+}
+
+fred_national <- purrr::map(c("UNRATE", "MORTGAGE30US", "CPIAUCSL", "OHMFGN"), get_fred) |>
+  purrr::list_rbind() |>
+  tidyr::pivot_wider(names_from = series_id, values_from = value) |>
+  dplyr::arrange(year) |>
+  dplyr::mutate(inflation = (CPIAUCSL / dplyr::lag(CPIAUCSL) - 1) * 100) |>
+  dplyr::rename(
+    unemployment = UNRATE,
+    mortgage_rate = MORTGAGE30US,
+    cpi_index = CPIAUCSL
+  ) |>
+  dplyr::filter(year >= 2021)
+
+fred_national
+```
 ## Source 2: [name]
 
 What one row is: [ ]
