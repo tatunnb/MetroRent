@@ -12,10 +12,134 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 
 ## Validation rules
 
+    "Population must be nonnegative",
+    "Income must be nonnegative",
+    "Rent must be greater than zero",
+    "RegionType must equal msa",
+    "Zillow metro must match Census",
+    "One record per metro per year",
+    "Growth values must be finite",
+    "Required model variables must be present"
+
 ## Validation table
 
-The rows that break each rule.
+```{r}
+validation_table <- tibble::tibble(
+  validation = c(
+    "Negative population",
+    "Negative income",
+    "Invalid rent values",
+    "Invalid metro categories",
+    "Failed Zillow-Census joins",
+    "Duplicate metro-year records",
+    "Invalid growth calculations",
+    "Missing required model variables"
+  ),
+
+  expected_rule = c(
+    "Population must be nonnegative",
+    "Income must be nonnegative",
+    "Rent must be greater than zero",
+    "RegionType must equal msa",
+    "Zillow metro must match Census",
+    "One record per metro per year",
+    "Growth values must be finite",
+    "Required model variables must be present"
+  ),
+
+  violations = c(
+    nrow(invalid_population),
+    nrow(invalid_income),
+    nrow(invalid_rent),
+    nrow(invalid_categories),
+    nrow(failed_joins),
+    nrow(duplicate_records),
+    nrow(invalid_growth),
+    nrow(missing_model_data)
+  )
+) |>
+  dplyr::mutate(
+    status = dplyr::if_else(
+      violations == 0,
+      "PASS",
+      "REVIEW"
+    )
+  )
+
+validation_table
 
 ## Descriptive summaries
+# Summary statistics
+```{r}
+summary_statistics <- final_dataset |>
+  dplyr::summarise(
+    dplyr::across(
+      c(
+        rent_growth,
+        pop_growth,
+        income_growth,
+        unemployment,
+        mortgage_rate,
+        inflation,
+        hpi
+      ),
+      list(
+        mean = ~ mean(.x, na.rm = TRUE),
+        median = ~ median(.x, na.rm = TRUE),
+        sd = ~ sd(.x, na.rm = TRUE),
+        min = ~ min(.x, na.rm = TRUE),
+        max = ~ max(.x, na.rm = TRUE)
+      )
+    )
+  )
 
-Summary statistics, data quality checks, and exploratory charts.
+summary_statistics
+```
+# Correlation Matrix
+```{r}
+correlation_data <- final_dataset |>
+  dplyr::select(
+    rent_growth,
+    pop_growth,
+    income_growth,
+    unemployment,
+    mortgage_rate,
+    inflation,
+    hpi
+  )
+
+correlation_matrix <- cor(
+  correlation_data,
+  use = "pairwise.complete.obs"
+)
+
+round(correlation_matrix, 3)
+```
+
+# Visualize highest and lowest metros
+```{r}
+top_bottom_metros <- dplyr::bind_rows(
+  metro_comparison |>
+    dplyr::slice_max(avg_rent_growth, n = 10),
+
+  metro_comparison |>
+    dplyr::slice_min(avg_rent_growth, n = 10)
+) |>
+  dplyr::distinct(metro, .keep_all = TRUE)
+
+ggplot(
+  top_bottom_metros,
+  aes(
+    x = reorder(metro, avg_rent_growth),
+    y = avg_rent_growth
+  )
+) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Metros with Highest and Lowest Rent Growth",
+    x = "Metropolitan Area",
+    y = "Average Rent Growth (%)"
+  ) +
+  theme_minimal()
+```
