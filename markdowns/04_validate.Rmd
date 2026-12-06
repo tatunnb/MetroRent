@@ -69,6 +69,7 @@ validation_table <- tibble::tibble(
 validation_table
 
 ## Descriptive summaries
+
 # Summary statistics
 ```{r}
 summary_statistics <- final_dataset |>
