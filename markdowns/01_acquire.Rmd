@@ -141,9 +141,21 @@ fred_national <- purrr::map(c("UNRATE", "MORTGAGE30US", "CPIAUCSL", "OHMFGN"), g
 
 fred_national
 ```
-## Source 2: [name]
 
-What one row is: [ ]
+## Extraction of FHFA from LLM
+
+```{r}
+library(readxl)
+library(dplyr)
+library(tidyr)
+
+# Put the file in your working directory, or give the full path
+# getwd() shows where R is looking; setwd("C:/path/to/folder") changes it
+metro <- read_excel("fhfa_hpi_master.xlsx", sheet = "Metro_AT_NSA")
+
+dim(metro)        # should be 207 rows x 411 columns
+metro[1:5, 1:5]   # peek at the first few columns
+```
 
 ## Source 3: [name]
 
