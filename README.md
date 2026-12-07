@@ -78,12 +78,24 @@ Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/
 ## The Final Dataset
 
 - File: `data/processed/[name].csv`
-- One row is: [ ]
-- Rows and columns: [ ]
+- One row is: Abilene, TX Metro Area	2022	8.759322948	1146.0964	1.329167786	15.957584618	3.7	5.326667	7.990833	300.3250
+- Rows and columns: 
 
 | Column | Type | Description | Source |
 |---|---|---|---|
-| [ ] | [ ] | [ ] | [ ] |
+| [metro]         | [chr] | [Metro Area]                    | [ACS]      |
+| [year]          | [num] | [Year]                          | [Derived]  |
+| [rent_growth]   | [num] | [Rent Growth Rate]              | [Zillow]   |
+| [avg_rent]      | [num] | [Average Rent]                  | [Zillow]   |
+| [pop_growth]    | [num] | [Population Growth Rate]        | [ACS]      |
+| [income_growth] | [num] | [Income Growth Rate]            | [ACS]      |
+| [unemployment]  | [num] | [Unemployment Rate]             | [FRED]     |
+| [mortgage_rate] | [num] | [Mortgage Interest Rate]        | [FRED]     |
+| [inflation]     | [num] | [Inflation Rate]                | [FRED]     |
+| [hpi]           | [num] | [Home Price Index]              | [FHFA]     |
+| [population]    | [num] | [Population]                    | [ACS]      |
+| [income]        | [num] | [Median Household Income]       | [ACS]      |
+| [cbsa_code]     | [chr] | [CBSA Code]                     | [Census]   |
 
 ## Data Issues and How We Handled Them
 
