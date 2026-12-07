@@ -52,8 +52,8 @@ The project combines Census ACS, FRED, Zillow, and FHFA data. Census and FRED da
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-| [name] | [url] | [web scraping / API / LLM extraction] | [one listing on one date] | `markdowns/01_acquire.Rmd` |
-| [name] | [url] | [ ] | [ ] | [ ] |
+| U.S. Census Bureau – American Community Survey (ACS) | (https://api.census.gov/data.html) | API Access | [one listing on one date] | `markdowns/01_acquire.Rmd` |
+| Federal Reserve Economic Data (FRED) | [url] | [ ] | [ ] | [ ] |
 | [name] | [url] | [ ] | [ ] | [ ] |
 
 ## Pipeline
