@@ -10,9 +10,8 @@ output:
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 ```
 
-## Source 1: [name] ([web scraping / API / LLM extraction])
 
-## Creation of ACS table (All Metros, prints out Austin as an example)
+## Creation of ACS table (API)
 ```{r}
 my_key = Sys.getenv("CENSUS_API_KEY")
 years <- c(2021, 2022, 2023, 2024, 2025)
