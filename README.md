@@ -1,4 +1,4 @@
-# [Project Title]
+# What Factors Best Predict Rent Growth in Major US Metropolitan Areas?
 
 ISA 401 Final Project, Fall 2026, Team [number], Section [A or B]
 
@@ -39,14 +39,16 @@ and of their `business_intelligence` README with skills they used in this projec
 
 ## The Question
 
-[The research question or business problem, in one or two sentences.]
+What factors best predict rent growth in major U.S. metropolitan areas?
 
-[Why it matters, and what makes it interesting or new compared with analyzing an existing dataset.]
+
+This project investigates the relationship between rent growth and economic factors such as population growth, income growth, unemployment, mortgage rates, inflation, and housing prices. The goal is to identify which factors are most strongly associated with changes in rent across major U.S. metropolitan areas.
+
+Housing affordability is an important economic issue for individuals, households, and communities. Understanding the factors associated with rent growth can help explain why rental costs increase at different rates across metropolitan areas. Rather than relying on an existing pre-packaged dataset, this project combines information from multiple real-world sources to build a dataset specifically for investigating rent growth.
 
 ## Data Sources
 
-At least three real-world sources, collected with at least two methods (web scraping, API,
-LLM extraction from text).
+The project combines Census ACS, FRED, Zillow, and FHFA data. Census and FRED data are collected through API access, while Zillow data are obtained from downloadable research files and FHFA was obtained through LLM extraction.
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
