@@ -53,23 +53,24 @@ The project combines Census ACS, FRED, Zillow, and FHFA data. Census and FRED da
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
 | U.S. Census Bureau – American Community Survey (ACS) | (https://api.census.gov/data.html) | API Access | [one listing on one date] | `markdowns/01_acquire.Rmd` |
-| Federal Reserve Economic Data (FRED) | [url] | [ ] | [ ] | [ ] |
-| [name] | [url] | [ ] | [ ] | [ ] |
+| Federal Reserve Economic Data (FRED) | https://fred.stlouisfed.org/docs/api/fred/ | API Access | [ ] | `markdowns/01_acquire.Rmd` |
+| Zillow Research – Observed Rent Index (ZORI) | https://www.zillow.com/research/data/ | Downloadable CSV | [ ] | `markdowns/01_acquire.Rmd` |
+| Federal Housing Finance Agency (FHFA) – House Price Index | https://www.fhfa.gov/data/hpi | LLM Extraction | [ ] | `markdowns/01_acquire.Rmd` |
 
 ## Pipeline
 
 | Step | File | What it does |
 |---|---|---|
-| 1. Acquire | `markdowns/01_acquire.Rmd` | [ ] |
-| 2. Clean and transform | `markdowns/02_clean.Rmd` | [ ] |
-| 3. Merge | `markdowns/03_merge.Rmd` | [ ] |
-| 4. Validate and summarize | `markdowns/04_validate.Rmd` | [ ] |
+| 1. Acquire | `markdowns/01_acquire.Rmd` | Collects Census ACS, FRED, Zillow, and FHFA data from their respective sources. |
+| 2. Clean and transform | `markdowns/02_clean.Rmd` | Standardizes variable formats, handles invalid values, calculates population growth, income growth, rent growth, and annual housing price measures. |
+| 3. Merge | `markdowns/03_merge.Rmd` | Combines the different data sources using metropolitan area identifiers and year. The intended final structure is one row per metro per year. |
+| 4. Validate and summarize | `markdowns/04_validate.Rmd` | Checks impossible values, missing observations, duplicate records, geographic categories, and failed joins. Also produces descriptive statistics and exploratory summaries. |
 
 Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/`.
 
 ## How to Reproduce
 
-1. R version: [4.x.x]. Packages: [list them, or point to the setup chunk that installs them].
+1. R version: [4.x.x]. Packages: Packages used include httr2, jsonlite, dplyr, tidyr, tibble, purrr, stringr, readr, readxl, and ggplot2. Also used broom for regression and visualization.
 2. API keys: create a `.Renviron` file in this folder with these names (values are your own):
    - `[KEY_NAME]=`
 3. Knit the four files in `markdowns/` in order, 01 to 04.
@@ -86,7 +87,21 @@ Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/
 
 ## Data Issues and How We Handled Them
 
-[Missing values, inconsistent formats, duplicate records, mismatched keys: what you found and what you did.]
+Several data-quality issues were identified during the cleaning and merging process.
+
+Missing values: Some metropolitan areas did not have complete observations across all sources. Missing values were retained as NA rather than automatically replaced with zero or an average.
+
+Inconsistent metro names: Different sources use different naming conventions for metropolitan areas. Matching keys were created to standardize names and assist with joining datasets.
+
+Mismatched keys: The initial Zillow-to-Census matching process identified 362 unmatched Zillow metro records. These records require further investigation to distinguish naming inconsistencies from differences in geographic coverage.
+
+Invalid values: Negative population and income values were checked and handled during Census data cleaning. Invalid values were converted to missing values where appropriate.
+
+Duplicate records: The merged dataset was checked for duplicate metro-year combinations. The validation check identified zero duplicate records.
+
+Geographic categories: One Zillow record was identified as a non-MSA category and flagged for exclusion from the metropolitan analysis.
+
+Incomplete observations were not automatically deleted from the final dataset. Observations missing variables required for regression analysis will be evaluated when preparing the regression sample.
 
 ## Validation Table
 
