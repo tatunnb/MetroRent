@@ -23,15 +23,15 @@ Never commit API keys. Keep them in a .Renviron file in this folder (already in 
 |---|---|
 | Dashboard (Tableau Public or Power BI) | https://public.tableau.com/authoring/TatumJayRobertISA401Dashboard/RentGrowthMap/Story#1|
 | Recorded technical presentation (YouTube, unlisted) | [link] |
-| This repository | [link] |
+| This repository | https://github.com/tatunnb/MetroRent |
 
 ## Team
 
 | Member | What I built | Portfolio project entry |
 |---|---|---|
-| [First Last] | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
-| [First Last] | [ ] | [ ] |
-| [First Last] | [ ] | [ ] |
+| Robert Kindle | Acquired the FRED, ACS, and FHSA data. Created a lot of the presentation. | [https://USERNAME.github.io/portfolio/#...] |
+| Tatum Buhiru | Acquired the Zillow data, performed data cleaning and validation, merged the datasets, and worked on the presentation |  https://github.com/tatunnb/MetroRent |
+| Jay Dietz | Created the tableau for the project | [ ] |
 
 Each member adds this project to their own portfolio site, in their own words, with a link
 back to this repository and the dashboard, and updates the Skills section of their portfolio
