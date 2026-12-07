@@ -52,10 +52,10 @@ The project combines Census ACS, FRED, Zillow, and FHFA data. Census and FRED da
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-| U.S. Census Bureau – American Community Survey (ACS) | (https://api.census.gov/data.html) | API Access | [one listing on one date] | `markdowns/01_acquire.Rmd` |
-| Federal Reserve Economic Data (FRED) | https://fred.stlouisfed.org/docs/api/fred/ | API Access | [ ] | `markdowns/01_acquire.Rmd` |
-| Zillow Research – Observed Rent Index (ZORI) | https://www.zillow.com/research/data/ | Downloadable CSV | [ ] | `markdowns/01_acquire.Rmd` |
-| Federal Housing Finance Agency (FHFA) – House Price Index | https://www.fhfa.gov/data/hpi | LLM Extraction | [ ] | `markdowns/01_acquire.Rmd` |
+| U.S. Census Bureau – American Community Survey (ACS) | (https://api.census.gov/data.html) | API Access | Austin-Round Rock-Georgetown, TX Metro Area	2022	2421115	94604	2.919922	9.330868 | `markdowns/01_acquire.Rmd` |
+| Federal Reserve Economic Data (FRED) | https://fred.stlouisfed.org/docs/api/fred/ | API Access | 2021	5.4	2.96	270.973	665.3	4.680981 | `markdowns/01_acquire.Rmd` |
+| Zillow Research – Observed Rent Index (ZORI) | https://www.zillow.com/research/data/ | Downloadable CSV | 394913	1	New York, NY	msa	NY	2190.5945	2205.3379	2218.6139	2227.7147	2231.3184 | `markdowns/01_acquire.Rmd` |
+| Federal Housing Finance Agency (FHFA) – House Price Index | https://www.fhfa.gov/data/hpi | LLM Extraction | 1975Q1 | `markdowns/01_acquire.Rmd` |
 
 ## Pipeline
 
@@ -70,7 +70,7 @@ Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/
 
 ## How to Reproduce
 
-1. R version: [4.x.x]. Packages: Packages used include httr2, jsonlite, dplyr, tidyr, tibble, purrr, stringr, readr, readxl, and ggplot2. Also used broom for regression and visualization.
+1. R version: [4.6.1]. Packages: Packages used include httr2, jsonlite, dplyr, tidyr, tibble, purrr, stringr, readr, readxl, and ggplot2. Also used broom for regression and visualization.
 2. API keys: create a `.Renviron` file in this folder with these names (values are your own):
    - `[KEY_NAME]=`
 3. Knit the four files in `markdowns/` in order, 01 to 04.
@@ -114,4 +114,18 @@ codes, failed joins). Produced in `markdowns/04_validate.Rmd`.
 
 ## Limitations
 
-[Assumptions, gaps in the data, and what the dataset cannot answer.]
+Several limitations should be considered when interpreting the results.
+
+Geographic matching: Zillow and Census use different metropolitan naming conventions and may not cover exactly the same geographic areas. The 362 unmatched records indicate that the geographic matching process requires further investigation.
+
+Missing observations: Not all metropolitan areas have complete information across every source and year. This reduces the number of observations available for certain analyses, particularly regression.
+
+National economic indicators: FRED unemployment, mortgage rates, and inflation measures are national indicators rather than metro-specific measures. As a result, they do not capture differences in local economic conditions across metropolitan areas.
+
+Time coverage: The sources may cover different years and reporting periods. The final analysis must use a consistent time range across the variables included.
+
+Annual aggregation: Monthly Zillow rent observations and quarterly FHFA housing price observations are aggregated to annual values. This may hide shorter-term changes in rent and housing prices.
+
+Association versus causation: Correlations and regression coefficients identify relationships between variables but do not prove that a particular economic factor causes rent growth.
+
+Regression sample: Observations with missing required model variables cannot be used in the corresponding complete-case regression. The resulting model may represent a smaller subset of metropolitan areas than the original dataset.
