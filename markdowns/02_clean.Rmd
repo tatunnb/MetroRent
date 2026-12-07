@@ -10,14 +10,40 @@ output:
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 ```
 
-## Read the raw data
+# Validation checks BEFORE cleaning 
+acs_raw |>
+  dplyr::summarise(
+    negative_population = sum(population < 0, na.rm = TRUE),
+    negative_income = sum(income < 0, na.rm = TRUE),
+    missing_income = sum(is.na(income))
+  ) |>
+  print()
 
-Read from `../data/raw/`.
+# Cleaning: the Census codes "no data" as large negative numbers, so set those to NA
+acs <- acs_raw |>
+  dplyr::mutate(
+    income = dplyr::if_else(income < 0, NA_real_, income),
+    population = dplyr::if_else(population < 0, NA_real_, population)
+  ) |>
+  dplyr::arrange(cbsa_code, year) |>
+  dplyr::group_by(cbsa_code) |>
+  dplyr::mutate(
+    pop_growth = (population / dplyr::lag(population) - 1) * 100,
+    income_growth = (income / dplyr::lag(income) - 1) * 100
+  ) |>
+  dplyr::ungroup()
 
-## Clean each source
+# Duplicate check : every row should appear once
+acs |>
+  dplyr::count(cbsa_code, year) |>
+  dplyr::filter(n > 1) |>
+  print()
 
-Types, formats, missing values, duplicates.
+# Austin across all years
+acs |>
+  dplyr::filter(stringr::str_detect(metro, "^Austin")) |>
+  dplyr::select(metro, year, population, income, pop_growth, income_growth)
+```
 
-## Save the cleaned data
 
 Write to `../data/processed/`.
