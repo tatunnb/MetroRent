@@ -21,7 +21,7 @@ Never commit API keys. Keep them in a .Renviron file in this folder (already in 
 
 | Item | Link |
 |---|---|
-| Dashboard (Tableau Public or Power BI) | https://public.tableau.com/authoring/TatumJayRobertISA401Dashboard/RentGrowthMap/Story#1|
+| Dashboard (Tableau Public or Power BI) | [https://public.tableau.com/authoring/TatumJayRobertISA401Dashboard/RentGrowthMap/Story#1](https://public.tableau.com/app/profile/jay.dietz/viz/TatumJayRobertISA401Dashboard/Story1)|
 | Recorded technical presentation (YouTube, unlisted) | [link] |
 | This repository | https://github.com/tatunnb/MetroRent |
 
