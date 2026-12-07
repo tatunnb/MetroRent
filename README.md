@@ -1,6 +1,6 @@
 # What Factors Best Predict Rent Growth in Major US Metropolitan Areas?
 
-ISA 401 Final Project, Fall 2026, Team [number], Section [A or B]
+ISA 401 Final Project, Fall 2026, Team 7, Section A
 
 <!--
 How to use this template (delete this comment block once your team is set up):
