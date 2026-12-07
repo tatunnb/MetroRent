@@ -10,16 +10,67 @@ output:
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 ```
 
-## Keys
 
-Which columns link the sources, and how you made them match.
+## Building the Dataset
 
-## Join
+make_key <- function(x) {
+  city <- stringr::str_trim(stringr::str_extract(x, "^[^-,]+"))
+  state <- stringr::str_extract(x, "(?<=, )[A-Z]{2}")
+  tolower(paste(city, state))
+}
 
-## Check the join
+zillow_for_join <- zillow_annual |>
+  dplyr::mutate(
+    match_key = make_key(RegionName)
+  ) |>
+  dplyr::select(
+    RegionName,
+    match_key,
+    year,
+    avg_rent,
+    rent_growth
+  )
 
-Rows before and after each join, and the rows that did not match.
+# Keep only the national economic variables needed from FRED
+fred_for_join <- fred_national |>
+  dplyr::select(
+    year,
+    unemployment,
+    inflation
+  )
 
-## Save the final dataset
+# Combine all data sources
+final_dataset <- acs_hpi |>
+  dplyr::left_join(
+    zillow_for_join,
+    by = c("match_key", "year")
+  ) |>
+  dplyr::left_join(
+    fred_for_join,
+    by = "year"
+  ) |>
+  dplyr::left_join(
+    mortgage_annual,
+    by = "year"
+  ) |>
+  dplyr::select(
+    metro,
+    year,
+    rent_growth,
+    avg_rent,
+    pop_growth,
+    income_growth,
+    unemployment,
+    mortgage_rate,
+    inflation,
+    hpi,
+    population,
+    income,
+    cbsa_code
+  ) |>
+  dplyr::arrange(metro, year)
+```
+
+
 
 Write to `../data/processed/`.
