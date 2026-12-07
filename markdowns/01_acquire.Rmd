@@ -90,7 +90,6 @@ acs |>
   dplyr::select(metro, year, population, income, pop_growth, income_growth)
 ```
 
-What one row is: [ ]
 
 ## FRED API
 ```{r}
@@ -157,9 +156,46 @@ dim(metro)        # should be 207 rows x 411 columns
 metro[1:5, 1:5]   # peek at the first few columns
 ```
 
-## Source 3: [name]
+## Zillow Rent Data
 
-What one row is: [ ]
+```{r}
+zillow_url <- "https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_sa_month.csv"
+
+zillow <- readr::read_csv(zillow_url)
+
+zillow_long <- zillow |>
+  tidyr::pivot_longer(
+    cols = matches("^\\d{4}-\\d{2}-\\d{2}$"),
+    names_to = "date",
+    values_to = "rent"
+  ) |>
+  dplyr::mutate(
+    date = as.Date(date),
+    year = as.integer(format(date, "%Y")),
+    rent = as.numeric(rent)
+  ) |>
+  dplyr::filter(year >= 2020, year <= 2025)
+
+zillow_annual <- zillow_long |>
+  dplyr::group_by(RegionName, year) |>
+  dplyr::summarise(
+    avg_rent = if (all(is.na(rent))) {
+      NA_real_
+    } else {
+      mean(rent, na.rm = TRUE)
+    },
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(RegionName, year) |>
+  dplyr::group_by(RegionName) |>
+  dplyr::mutate(
+    rent_growth = (avg_rent / dplyr::lag(avg_rent) - 1) * 100
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::filter(year >= 2021, year <= 2025)
+
+```
+
 
 ## Save the raw data
 
